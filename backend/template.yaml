@@ -8,7 +8,7 @@ Globals:
   Function:
     Runtime: python3.12
     Architectures: [x86_64]
-    MemorySize: 1024 # more memory = more CPU for the draw engine
+    MemorySize: 1769 # 1769 MB = one full vCPU for the draw engine
     Timeout: 29
     Environment:
       Variables:

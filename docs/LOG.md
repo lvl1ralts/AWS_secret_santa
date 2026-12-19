@@ -224,3 +224,8 @@ Timeline in [03-implementation-plan.md](03-implementation-plan.md) §4 rewritten
 **Bug found and fixed:** after the draw, removing someone the rules depend on returned "impossible" (correct), but the page didn't show the message. It now shows "Removing this person would make the draw impossible: …". Removing someone else changed exactly 1 match. Also fixed a header spacing glitch.
 
 **Guide:** `docs/06-demo-and-submission-guide.md` covers recording, the AWS console tour, the script, YouTube, making the repo public, the writeup and submission.
+
+### 23:28 · Faster Lambda + README for judges
+
+- Lambda memory raised 1024 → 1769 MB (one full vCPU). A 1,000-person draw on Lambda went from about 94 ms to about **47 ms** median. Redeployed with SAM; the live check is still **14/14** (`docs/results/live_smoke.txt` refreshed).
+- README rewritten for judges: problem, features, architecture diagram (Mermaid), engine algorithms, privacy design, concurrency, results, AWS services and why, layout, how to run, honest limitations, AI tools used.
