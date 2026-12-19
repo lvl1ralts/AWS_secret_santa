@@ -24,13 +24,17 @@ Judges never see a live demo, so **the video is what they judge.** If something 
 2. Close everything except the browser. Hide the bookmarks bar (Ctrl+Shift+B in Chrome).
 3. Browser zoom **125%** (Ctrl and +) so text is readable in the video.
 4. Open these tabs in order:
-   - **Tab 1:** the website (live Amplify link, in [HANDOFF.md](../../HANDOFF.md) and the repo README)
+   - **Tab 1:** the website: **https://main.d84usjxlqtbkr.amplifyapp.com**
    - **Tab 2:** a second browser window (or an Incognito window: Ctrl+Shift+N) to act as "another friend"
    - **Tab 3:** AWS console (step 3)
    - **Tab 4:** GitHub Actions page: https://github.com/lvl1ralts/AWS_secret_santa/actions (shows the 100,000-group stress run passing)
 5. **Prepare a demo group in advance** (so the recording is quick), with realistic friends in different cities: Aman (Delhi), Priya (Bengaluru), Rohan (Mumbai), Neha (Pune), Kabir (Kolkata), Sara (Hyderabad). You'll create one more live during the recording.
 
 ---
+
+**Two people on one laptop:** the site remembers who you are per browser. Use your normal window for the organiser and an **Incognito window (Ctrl+Shift+N)** for the friend, or the two will overwrite each other.
+
+**A nice extra shot:** after the draw, try removing someone the rules depend on. The app refuses with an explanation ("Removing this person would make the draw impossible: …") instead of breaking.
 
 ## 2. Recording tools (free, already on Windows)
 
@@ -103,7 +107,7 @@ Record the screen clips, then add your voice and captions over them.
 | 0:00–0:12 | Title card: "AWS Secret Santa" over a festive background | "Christmas is in five days. My friends are spread across Delhi, Bengaluru, Mumbai and Pune. We wanted a Secret Santa, but doing it online has three problems." |
 | 0:12–0:25 | Text on screen: 1) draws break with rules, 2) dropouts, 3) the organiser can see everything | "Random shuffles break when couples can't draw each other. People drop out after the draw. And whoever runs it can see every pair." |
 | 0:25–0:45 | Home page → create a group (name, budget ₹500, date) → copy the invite link → in the second window, join as a friend → write a wishlist | "So I built this on AWS. Create a group, share one link, friends join with no signup and write a wishlist only their Santa will see." |
-| 0:45–1:10 | Organiser page: block a couple → make the rules impossible on purpose → press **Check** → the red explanation card + suggestion → click the suggestion → **Check** goes green | "Add rules like 'these two can't draw each other'. If the rules make a draw impossible, the app doesn't just fail. It explains exactly why, using Hall's theorem from matching theory, and suggests which rule to drop." |
+| 0:45–1:10 | Organiser page: block a couple → block one person with everyone else (impossible on purpose) → press **Check the rules** → red card "X can't buy for anyone" + suggestion buttons → click one → it turns green | "Add rules like 'these two can't draw each other'. If the rules make a draw impossible, the app doesn't just fail. It explains exactly why, using Hall's theorem from matching theory, and suggests which rule to drop." |
 | 1:10–1:25 | Press **Draw** → "Draw done" card. Member window: "You're buying for Priya" + her wishlist | "One click, and every person sees only their own match. The draw runs once. Double clicks can't create two." |
 | 1:25–1:45 | Organiser removes Rohan → toast "1 assignment changed" → the affected member sees the "your person changed" banner | "Rohan drops out. Instead of redoing everything, the engine finds the provably smallest fix: here, one person's match changed. Nobody else is touched, and nobody learns who had whom." |
 | 1:45–2:05 | Engine Lab: 1,000 people, run → numbers. Then GitHub Actions: 100,000-group stress run, 0 failures | "It's fast and it doesn't break. A thousand people draw in milliseconds on Lambda, and I hammered it with a hundred thousand random and adversarial groups: zero invalid draws." |
@@ -150,7 +154,7 @@ GitHub → the repo → **Settings** → scroll to the bottom → **Danger Zone*
 >
 > **AI tools used.** Claude Code (Anthropic) for coding assistance, documentation and review.
 >
-> **Links.** Live app: … · Video: … · Repo: https://github.com/lvl1ralts/AWS_secret_santa
+> **Links.** Live app: https://main.d84usjxlqtbkr.amplifyapp.com · Video: (your YouTube link) · Repo: https://github.com/lvl1ralts/AWS_secret_santa
 
 ## 9. Submit
 

@@ -212,3 +212,15 @@ Timeline in [03-implementation-plan.md](03-implementation-plan.md) §4 rewritten
 **Decision:** rules for safe deploys: build, deploy, then run `smoke_live.py` after every backend change.
 
 **Next (M3):** the website (Vite + React): Home, Organiser, Member and Engine Lab pages, deployed to Amplify.
+
+### 23:26 · M3 done: website live on Amplify
+
+**Built** `frontend/` (Vite 8, React 19, TypeScript, Tailwind 4): Home (create group, join by code), Join (`/join/:code`), Organiser (invite link + code, people list with Remove, rules editor, Check with one-click fixes, Draw, "Draw done" card with the privacy note), Member ("You're buying for X" + their wishlist, changed banner, wishlist editor, leave), Engine Lab (runs the real engine on Lambda + the 100k stress results). Personal links keep the token in the URL hash (`#t=…`), which browsers never send to servers.
+
+**Deployed** with `scripts/deploy_frontend.py` (build → zip → Amplify manual deployment, no GitHub connection needed): **https://main.d84usjxlqtbkr.amplifyapp.com**
+
+**Tested in a real browser against AWS:** create group → 4 friends join (live list updates) → block a couple → Check: possible → block Aman with everyone → Check: "Aman can't buy for anyone" + 4 fix buttons → one click fixes it → Draw (0.2 ms) → organiser sees no assignments → member page shows "You're buying for Rohan" → Engine Lab 10 × 1,000 people, about 88 ms per draw, all verified.
+
+**Bug found and fixed:** after the draw, removing someone the rules depend on returned "impossible" (correct), but the page didn't show the message. It now shows "Removing this person would make the draw impossible: …". Removing someone else changed exactly 1 match. Also fixed a header spacing glitch.
+
+**Guide:** `docs/06-demo-and-submission-guide.md` covers recording, the AWS console tour, the script, YouTube, making the repo public, the writeup and submission.

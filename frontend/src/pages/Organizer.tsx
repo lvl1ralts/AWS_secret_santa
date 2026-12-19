@@ -53,6 +53,8 @@ export default function Organizer() {
     } catch (err) {
       if (err instanceof ApiError && err.code === "INFEASIBLE" && err.data?.explanation) {
         setCheck(err.data.explanation as Explanation);
+        // After the draw the check card is hidden, so say it in the error banner instead.
+        if (group?.status === "DRAWN") setError(err.message);
       } else {
         setError(err instanceof ApiError ? err.message : "Something went wrong.");
       }

@@ -10,7 +10,9 @@ export default function Layout({ children }: { children: ReactNode }) {
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
           <Link to="/" className="flex items-center gap-2 font-semibold text-white">
             <img src="/favicon.svg" alt="" className="h-7 w-7" />
-            Secret Santa<span className="text-gold">, sorted</span>
+            <span>
+              Secret Santa<span className="text-gold">, sorted</span>
+            </span>
           </Link>
           <nav className="flex gap-1">
             <NavLink to="/" end className={nav}>

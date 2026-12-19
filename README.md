@@ -3,9 +3,9 @@
 A Christmas gift exchange for friends in different cities: set a budget, share wishlists privately,
 and tell each person who they drew. Built on AWS for WeMakeDevs Winter Hacks 2026.
 
-**Status:** engine (M1) and AWS backend (M2) live; 14/14 live checks pass. Building the website next.
+**Try it live:** https://main.d84usjxlqtbkr.amplifyapp.com (Engine Lab: https://main.d84usjxlqtbkr.amplifyapp.com/lab)
 
-**Live API:** https://uk1o6kjwbe.execute-api.ap-south-1.amazonaws.com/health See the [project log](docs/LOG.md) for every decision and update.
+**Status:** engine, AWS backend and website all live; 14/14 live AWS checks pass. API: https://uk1o6kjwbe.execute-api.ap-south-1.amazonaws.com/health See the [project log](docs/LOG.md) for every decision and update.
 
 ## Results so far
 
