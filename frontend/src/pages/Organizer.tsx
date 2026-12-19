@@ -1,20 +1,31 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api, ApiError, type Explanation, type Group } from "../api";
-import {
-  Alert,
-  Badge,
-  Button,
-  Card,
-  CardTitle,
-  CopyField,
-  formatDate,
-  formatInr,
-  inputClass,
-  Spinner,
-  Toast,
-} from "../components/ui";
+import { Alert, Avatar, Badge, Button, Card, CardTitle, CopyField, formatDate, formatInr, inputClass, Spinner, Toast } from "../components/ui";
 import { getToken, inviteLink, personalLink, rememberGroup, takeTokenFromHash } from "../tokens";
+
+function Steps({ current }: { current: number }) {
+  const steps = ["Invite friends", "Add rules (optional)", "Draw the chits"];
+  return (
+    <ol className="flex flex-wrap gap-2">
+      {steps.map((s, i) => {
+        const done = i < current;
+        const active = i === current;
+        return (
+          <li
+            key={s}
+            className={`flex items-center gap-2 rounded-full border-2 px-3 py-1 text-xs font-bold ${
+              done ? "border-ink bg-pine text-white" : active ? "border-ink bg-mustard text-ink shadow-chunky-sm" : "border-ink/25 bg-white/60 text-muted"
+            }`}
+          >
+            <span>{done ? "✓" : i + 1}</span>
+            {s}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
 
 export default function Organizer() {
   const { gid = "" } = useParams();
@@ -65,22 +76,25 @@ export default function Organizer() {
   }
 
   if (!token) {
-    return (
-      <Alert tone="error">
-        This page needs the organiser's private link. Open the link you saved when you created the group.
-      </Alert>
-    );
+    return <Alert tone="error">This page needs the organiser's private link. Open the link you saved when you created the group.</Alert>;
   }
-  if (!group) return error ? <Alert tone="error">{error}</Alert> : <Spinner />;
+  if (!group) return error ? <Alert tone="error">{error}</Alert> : <Spinner label="Fetching your group…" />;
 
   const drawn = group.status === "DRAWN";
-  const others = group.members;
+  const people = group.members;
   const memberToken = getToken(gid, "member");
+  const hasRules = (group.rules ?? []).length > 0;
+  const step = drawn ? 3 : people.length < 3 ? 0 : hasRules ? 2 : 1;
+  const link = group.inviteCode ? inviteLink(group.inviteCode) : "";
+  const whatsapp = `https://wa.me/?text=${encodeURIComponent(
+    `🎁 Secret Santa time! Join "${group.name}" (budget ${formatInr(group.budgetInr)}${
+      group.giftBy ? `, gifts by ${formatDate(group.giftBy)}` : ""
+    }). Tap to join, no signup: ${link}`,
+  )}`;
 
   const addRule = () =>
     run("rule", async () => {
-      const g = await api<Group>("POST", `/groups/${gid}/rules`, { a, b }, token);
-      setGroup(g);
+      setGroup(await api<Group>("POST", `/groups/${gid}/rules`, { a, b }, token));
       setCheck(null);
       setA("");
       setB("");
@@ -88,26 +102,23 @@ export default function Organizer() {
 
   const removeRule = (x: string, y: string) =>
     run("rule", async () => {
-      const g = await api<Group>("DELETE", `/groups/${gid}/rules/${x}/${y}`, undefined, token);
-      setGroup(g);
+      setGroup(await api<Group>("DELETE", `/groups/${gid}/rules/${x}/${y}`, undefined, token));
       setCheck(null);
     });
 
-  const doCheck = () =>
-    run("check", async () => setCheck(await api<Explanation>("POST", `/groups/${gid}/check`, undefined, token)));
+  const doCheck = () => run("check", async () => setCheck(await api<Explanation>("POST", `/groups/${gid}/check`, undefined, token)));
 
   const allowAndRecheck = (x: string, y: string) =>
     run("check", async () => {
-      const g = await api<Group>("DELETE", `/groups/${gid}/rules/${x}/${y}`, undefined, token);
-      setGroup(g);
+      setGroup(await api<Group>("DELETE", `/groups/${gid}/rules/${x}/${y}`, undefined, token));
       setCheck(await api<Explanation>("POST", `/groups/${gid}/check`, undefined, token));
     });
 
   const doDraw = () => {
-    if (!confirm("Draw names now? This locks the group and its rules. Everyone will see only their own person.")) return;
+    if (!confirm("Draw the chits now? This locks the group and its rules. Everyone will see only their own person.")) return;
     run("draw", async () => {
       const res = await api<{ n: number; method: string; elapsedMs: number }>("POST", `/groups/${gid}/draw`, undefined, token);
-      setToast(`Names drawn for ${res.n} people in ${res.elapsedMs} ms. Everyone can now see their own match.`);
+      setToast(`🎉 Chits drawn for ${res.n} people in ${res.elapsedMs} ms. Tell everyone to open their link!`);
       setCheck(null);
       await load();
     });
@@ -115,14 +126,14 @@ export default function Organizer() {
 
   const remove = (id: string, name: string) => {
     const msg = drawn
-      ? `Remove ${name}? The draw will be repaired automatically, changing as few matches as possible.`
+      ? `Remove ${name}? We'll fix the draw automatically, changing as few chits as possible.`
       : `Remove ${name} from the group?`;
     if (!confirm(msg)) return;
     run(`remove-${id}`, async () => {
       const res = await api<{ changedCount: number }>("POST", `/groups/${gid}/members/${id}/remove`, undefined, token);
       setToast(
         drawn
-          ? `${name} removed. ${res.changedCount} ${res.changedCount === 1 ? "match" : "matches"} changed to keep the draw valid. Nobody else was affected.`
+          ? `${name} removed. ${res.changedCount} ${res.changedCount === 1 ? "chit" : "chits"} changed to keep things fair. Nobody else was touched.`
           : `${name} removed.`,
       );
       await load();
@@ -131,35 +142,46 @@ export default function Organizer() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm text-slate-400">Organiser page</p>
-          <h1 className="text-3xl font-bold text-white">{group.name}</h1>
-          <p className="mt-1 text-sm text-slate-400">
-            Budget {formatInr(group.budgetInr)}
-            {group.giftBy && ` · gifts by ${formatDate(group.giftBy)}`} · {group.memberCount} people
+          <Badge tone="gold">Organiser</Badge>
+          <h1 className="mt-2 font-display text-4xl font-extrabold leading-tight">{group.name}</h1>
+          <p className="mt-1 text-sm font-medium text-muted">
+            {formatInr(group.budgetInr)} per gift{group.giftBy && ` · arrives by ${formatDate(group.giftBy)}`} · {people.length}{" "}
+            {people.length === 1 ? "person" : "people"}
           </p>
         </div>
-        <div className="flex items-center gap-3">
-          {drawn ? <Badge tone="green">Names drawn</Badge> : <Badge tone="gold">Open for joining</Badge>}
-          {memberToken && (
-            <Link to={`/g/${gid}/me`} className="text-sm text-gold hover:underline">
-              My own Santa page →
-            </Link>
-          )}
-        </div>
+        {memberToken && (
+          <Link
+            to={`/g/${gid}/me`}
+            className="rounded-2xl border-2 border-ink bg-white px-4 py-2 text-sm font-bold shadow-chunky-sm transition hover:bg-cream active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
+          >
+            {drawn ? "Open my chit →" : "My wishlist →"}
+          </Link>
+        )}
       </div>
 
+      <Steps current={step} />
       {error && <Alert tone="error">{error}</Alert>}
 
       {!drawn && group.inviteCode && (
-        <Card>
-          <CardTitle hint="Send this to your friends on WhatsApp. They join with one tap and no signup.">Invite friends</CardTitle>
-          <div className="grid gap-4 md:grid-cols-2">
-            <CopyField label="Invite link" value={inviteLink(group.inviteCode)} />
-            <div>
-              <span className="mb-1.5 block text-sm font-medium text-slate-300">Or the code</span>
-              <div className="rounded-xl border border-dashed border-gold/40 bg-night/60 px-4 py-2 text-center font-mono text-2xl tracking-[0.3em] text-gold">
+        <Card className="bg-[#e3f4ea]">
+          <CardTitle hint="Send it to your WhatsApp group. Friends tap, type their name, done.">Invite your friends</CardTitle>
+          <div className="grid gap-5 md:grid-cols-[1fr_auto] md:items-end">
+            <div className="space-y-3">
+              <CopyField label="Invite link" value={link} />
+              <a
+                href={whatsapp}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 rounded-2xl border-2 border-ink bg-[#25d366] px-4 py-2.5 text-sm font-bold text-ink shadow-chunky-sm transition hover:brightness-95 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
+              >
+                Share on WhatsApp
+              </a>
+            </div>
+            <div className="text-center">
+              <span className="mb-1.5 block text-sm font-bold">or share the code</span>
+              <div className="rotate-1 rounded-2xl border-2 border-dashed border-ink bg-paper px-4 py-3 font-mono text-2xl font-bold tracking-[0.2em] text-santa shadow-chunky-sm sm:px-5 sm:text-3xl sm:tracking-[0.25em]">
                 {group.inviteCode}
               </div>
             </div>
@@ -169,16 +191,14 @@ export default function Organizer() {
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
-          <CardTitle hint={drawn ? "If someone drops out, remove them. The draw repairs itself." : "Updates automatically as friends join."}>
-            People ({others.length})
+          <CardTitle hint={drawn ? "Someone backing out? Remove them and the draw fixes itself." : "This list refreshes by itself as friends join."}>
+            Who's in ({people.length})
           </CardTitle>
-          <ul className="divide-y divide-line/60">
-            {others.map((m) => (
-              <li key={m.id} className="flex items-center justify-between py-2.5">
-                <span className="flex items-center gap-2">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-panel2 text-sm font-semibold text-gold">
-                    {m.name.slice(0, 1).toUpperCase()}
-                  </span>
+          <ul className="space-y-2">
+            {people.map((m) => (
+              <li key={m.id} className="flex items-center justify-between rounded-2xl border-2 border-ink/10 bg-paper px-3 py-2">
+                <span className="flex items-center gap-3 font-bold">
+                  <Avatar name={m.name} />
                   {m.name}
                   {m.isOrganizer && <Badge>organiser</Badge>}
                 </span>
@@ -190,23 +210,24 @@ export default function Organizer() {
               </li>
             ))}
           </ul>
+          {people.length < 3 && !drawn && <p className="mt-3 text-sm text-muted">Waiting for friends… Secret Santa is best with 3 or more.</p>}
         </Card>
 
         {!drawn ? (
           <Card>
-            <CardTitle hint="Couples, siblings, flatmates: pick two people who shouldn't draw each other.">Rules</CardTitle>
+            <CardTitle hint="Couples, siblings, flatmates: pick two people who shouldn't get each other.">Who shouldn't draw whom?</CardTitle>
             <div className="flex flex-col gap-2 sm:flex-row">
               <select className={inputClass} value={a} onChange={(e) => setA(e.target.value)}>
-                <option value="">Person…</option>
-                {others.map((m) => (
+                <option value="">Pick someone</option>
+                {people.map((m) => (
                   <option key={m.id} value={m.id}>
                     {m.name}
                   </option>
                 ))}
               </select>
               <select className={inputClass} value={b} onChange={(e) => setB(e.target.value)}>
-                <option value="">…and person</option>
-                {others
+                <option value="">…and someone</option>
+                {people
                   .filter((m) => m.id !== a)
                   .map((m) => (
                     <option key={m.id} value={m.id}>
@@ -214,18 +235,24 @@ export default function Organizer() {
                     </option>
                   ))}
               </select>
-              <Button variant="secondary" disabled={!a || !b || a === b} busy={busy === "rule"} onClick={addRule}>
-                Block
+              <Button className="shrink-0 whitespace-nowrap" variant="secondary" disabled={!a || !b || a === b} busy={busy === "rule"} onClick={addRule}>
+                Keep apart
               </Button>
             </div>
             <ul className="mt-4 space-y-2">
-              {(group.rules ?? []).length === 0 && <li className="text-sm text-slate-500">No rules yet. Anyone can draw anyone.</li>}
+              {!hasRules && <li className="text-sm text-muted">No rules yet, so anyone can get anyone.</li>}
               {(group.rules ?? []).map((r) => (
-                <li key={`${r.a}-${r.b}`} className="flex items-center justify-between rounded-xl bg-night/50 px-3 py-2 text-sm">
+                <li key={`${r.a}-${r.b}`} className="flex items-center justify-between gap-2 rounded-2xl border-2 border-ink/10 bg-paper px-3 py-2 text-sm">
                   <span>
-                    {r.aName} <span className="text-slate-500">can't draw</span> {r.bName} <span className="text-slate-500">(and the other way round)</span>
+                    <b>{r.aName}</b> ✕ <b>{r.bName}</b> <span className="text-muted">won't get each other</span>
                   </span>
-                  <button className="text-slate-500 hover:text-berry" title="Remove rule" onClick={() => removeRule(r.a, r.b)}>
+                  <button
+                    type="button"
+                    aria-label={`Remove rule between ${r.aName} and ${r.bName}`}
+                    className="shrink-0 rounded-full px-2 text-muted hover:bg-red-50 hover:text-santa"
+                    title="Remove rule"
+                    onClick={() => removeRule(r.a, r.b)}
+                  >
                     ✕
                   </button>
                 </li>
@@ -233,23 +260,23 @@ export default function Organizer() {
             </ul>
           </Card>
         ) : (
-          <Card>
-            <CardTitle>Draw done ✓</CardTitle>
-            <div className="space-y-3 text-sm text-slate-300">
+          <Card className="bg-[#ffe0dc]">
+            <CardTitle>The chits are out! 🎉</CardTitle>
+            <div className="space-y-3 text-sm">
               <p>
-                Everyone can open their own page to see who they're buying for. Drawn for <b>{group.draw?.n}</b> people in{" "}
-                <b>{group.draw?.elapsedMs} ms</b> ({group.draw?.method === "rejection" ? "exactly uniform" : "near-uniform"} sampling).
+                Everyone can open their own link to see who they're gifting. Drawn for <b>{group.draw?.n}</b> people in{" "}
+                <b>{group.draw?.elapsedMs} ms</b>.
               </p>
               {Boolean(group.draw?.repairs) && (
                 <p>
-                  Repairs after dropouts: <b>{group.draw?.repairs}</b> · last one changed <b>{group.draw?.lastRepairChanged}</b>{" "}
-                  {group.draw?.lastRepairChanged === 1 ? "match" : "matches"}.
+                  Dropouts handled: <b>{group.draw?.repairs}</b>. The last one changed just <b>{group.draw?.lastRepairChanged}</b>{" "}
+                  {group.draw?.lastRepairChanged === 1 ? "chit" : "chits"}.
                 </p>
               )}
-              <Alert tone="info">
-                🔒 Even you can't see who drew whom. The pairings are encrypted with AWS KMS, and only the app's server is allowed to
-                decrypt them, one person at a time.
-              </Alert>
+              <div className="rounded-2xl border-2 border-ink bg-white p-3">
+                <b>🔒 Even you can't see who got whom.</b> The chits are encrypted with AWS KMS, and only the app's server is
+                allowed to unlock them, one person at a time.
+              </div>
             </div>
           </Card>
         )}
@@ -257,16 +284,15 @@ export default function Organizer() {
 
       {!drawn && (
         <Card>
-          <CardTitle hint="Check first if you've added rules. When everyone's in, draw names.">Check &amp; draw</CardTitle>
+          <CardTitle hint="Added rules? Check first. When everyone's in, draw the chits.">Ready to draw?</CardTitle>
           <div className="flex flex-wrap gap-3">
-            <Button variant="secondary" busy={busy === "check"} onClick={doCheck} disabled={others.length < 2}>
-              Check the rules
+            <Button variant="secondary" busy={busy === "check"} onClick={doCheck} disabled={people.length < 2}>
+              Check my rules
             </Button>
-            <Button busy={busy === "draw"} onClick={doDraw} disabled={others.length < 2}>
-              🎁 Draw names
+            <Button className="px-6" busy={busy === "draw"} onClick={doDraw} disabled={people.length < 2}>
+              🎁 Draw the chits
             </Button>
           </div>
-          {others.length < 3 && <p className="mt-3 text-sm text-slate-500">Tip: Secret Santa works best with 3 or more people.</p>}
           {check && (
             <div className="mt-4">
               {check.possible ? (
@@ -274,14 +300,14 @@ export default function Organizer() {
               ) : (
                 <div className="space-y-3">
                   <Alert tone="error">
-                    <b>No valid draw is possible.</b> {check.message}
+                    <b>Uh oh, no fair draw is possible.</b> {check.message}
                   </Alert>
                   {check.suggestions && check.suggestions.length > 0 && (
                     <div>
-                      <p className="mb-2 text-sm text-slate-400">Any one of these fixes it:</p>
+                      <p className="mb-2 text-sm font-bold">Any one of these fixes it:</p>
                       <div className="flex flex-wrap gap-2">
                         {check.suggestions.map((s) => (
-                          <Button key={`${s.a}-${s.b}`} variant="secondary" onClick={() => allowAndRecheck(s.a, s.b)}>
+                          <Button key={`${s.a}-${s.b}`} variant="green" onClick={() => allowAndRecheck(s.a, s.b)}>
                             {s.text}
                           </Button>
                         ))}
@@ -295,9 +321,9 @@ export default function Organizer() {
         </Card>
       )}
 
-      <Card>
-        <CardTitle hint="This link is the only way back to this page. Keep it private; it controls the group.">Your organiser link</CardTitle>
-        <CopyField label="Bookmark or save this" value={personalLink(gid, "admin", token)} />
+      <Card className="border-dashed shadow-none">
+        <CardTitle hint="This link is your key to this page. Keep it private; anyone with it can manage the group.">Your organiser link</CardTitle>
+        <CopyField label="Save or bookmark this" value={personalLink(gid, "admin", token)} />
       </Card>
 
       <Toast message={toast} onDone={clearToast} />

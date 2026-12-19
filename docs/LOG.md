@@ -229,3 +229,11 @@ Timeline in [03-implementation-plan.md](03-implementation-plan.md) §4 rewritten
 
 - Lambda memory raised 1024 → 1769 MB (one full vCPU). A 1,000-person draw on Lambda went from about 94 ms to about **47 ms** median. Redeployed with SAM; the live check is still **14/14** (`docs/results/live_smoke.txt` refreshed).
 - README rewritten for judges: problem, features, architecture diagram (Mermaid), engine algorithms, privacy design, concurrency, results, AWS services and why, layout, how to run, honest limitations, AI tools used.
+
+### 23:54 · Festive UI redesign complete and live
+
+- Switched the whole website from the dark theme to a warm, playful Indian festive look (cream dot-grid background, bunting banner, chunky dark outlines and offset shadows, Bricolage Grotesque + DM Sans, inline SVG chit bowl, folded chit and gift box).
+- Finished the pages that were still on the old styling (`Lab.tsx`, the 404 screen in `App.tsx`, and `public/favicon.svg`) and removed all leftover dark-theme classes.
+- Small UX polish inspired by Blinkit's Secret Santa flow: quick budget preset pills (`₹250`, `₹500`, `₹1,000`, `₹2,000`) on Home, festive icons on the feature cards, WhatsApp share + tilted invite code stamp on Organiser, one-shot confetti burst when opening a folded chit (respecting reduced-motion settings), an `"Updated!"` badge if a chit changes after a dropout, non-wrapping `"Keep apart"` button, accessible rule-remove label, and tighter mobile header spacing.
+- Redeployed to Amplify (`https://main.d84usjxlqtbkr.amplifyapp.com`) and checked every page in a real browser on both desktop (`1280×800`) and mobile (`390×844`): create group → join friends → impossible rules explained with one-click fix → valid check → draw → folded chit reveal → Engine Lab live run on Lambda (`1,000 × 10`, ~48 ms median). Zero console errors and zero horizontal overflow.
+- Caught one mobile polish issue in the browser check (Engine Lab's 3 timing tiles wrapped `ms` onto a second line at 390 px), switched them to a single column on narrow phones (`grid-cols-1 sm:grid-cols-3`), redeployed, and re-verified on mobile.

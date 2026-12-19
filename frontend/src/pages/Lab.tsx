@@ -46,10 +46,11 @@ export default function Lab() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold text-white">Engine Lab</h1>
-        <p className="mt-2 max-w-3xl text-slate-300">
-          Generate random groups and run the <b>real draw engine</b> on AWS Lambda. Every draw and every dropout repair is checked by
-          an independent verifier. Nothing is stored.
+        <Badge tone="gold">Live on AWS Lambda</Badge>
+        <h1 className="mt-2 font-display text-4xl font-extrabold leading-tight text-ink">Engine Lab</h1>
+        <p className="mt-2 max-w-3xl text-muted">
+          Generate random groups and run the <b className="text-ink">real draw engine</b> on AWS Lambda. Every draw and every dropout repair is
+          checked by an independent verifier. Nothing is stored.
         </p>
       </div>
 
@@ -58,7 +59,15 @@ export default function Lab() {
           <CardTitle>Set up a test</CardTitle>
           <div className="space-y-4">
             <Field label={`Group size: ${n.toLocaleString("en-IN")} people`}>
-              <input type="range" min={2} max={2000} step={1} value={n} onChange={(e) => setN(Number(e.target.value))} className="w-full accent-[#f5c451]" />
+              <input
+                type="range"
+                min={2}
+                max={2000}
+                step={1}
+                value={n}
+                onChange={(e) => setN(Number(e.target.value))}
+                className="w-full cursor-pointer accent-[#e23b2e]"
+              />
             </Field>
             <Field label="Rules (pairs who can't draw each other)">
               <select className={inputClass} value={density} onChange={(e) => setDensity(Number(e.target.value))}>
@@ -69,22 +78,37 @@ export default function Lab() {
                 ))}
               </select>
             </Field>
-            <label className="flex items-center gap-2 text-sm text-slate-300">
-              <input type="checkbox" checked={couples} onChange={(e) => setCouples(e.target.checked)} className="accent-[#f5c451]" />
+            <label className="flex cursor-pointer items-center gap-2.5 text-sm font-medium text-ink">
+              <input
+                type="checkbox"
+                checked={couples}
+                onChange={(e) => setCouples(e.target.checked)}
+                className="h-4 w-4 cursor-pointer rounded accent-[#136f45]"
+              />
               Also block couples (everyone has a partner they can't draw)
             </label>
             <Field label={`Dropouts after each draw: ${dropouts}`}>
-              <input type="range" min={0} max={5} value={dropouts} onChange={(e) => setDropouts(Number(e.target.value))} className="w-full accent-[#f5c451]" />
+              <input
+                type="range"
+                min={0}
+                max={5}
+                value={dropouts}
+                onChange={(e) => setDropouts(Number(e.target.value))}
+                className="w-full cursor-pointer accent-[#e23b2e]"
+              />
             </Field>
             <Field label="How many groups">
               <div className="flex gap-2">
                 {RUNS.map((r) => (
                   <button
                     key={r}
+                    type="button"
                     onClick={() => setRuns(r)}
                     disabled={n * r > MAX_WORK}
-                    className={`flex-1 rounded-xl border px-2 py-2 text-sm disabled:opacity-30 ${
-                      runs === r ? "border-gold bg-gold/10 text-gold" : "border-line text-slate-300"
+                    className={`flex-1 rounded-2xl border-2 px-2 py-2 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-30 ${
+                      runs === r
+                        ? "border-ink bg-mustard text-ink shadow-chunky-sm"
+                        : "border-ink/30 bg-paper text-muted hover:border-ink hover:text-ink"
                     }`}
                   >
                     {r.toLocaleString("en-IN")}
@@ -94,7 +118,7 @@ export default function Lab() {
             </Field>
             {denseTooBig && <Alert tone="info">Extreme rules are capped at 400 people per group.</Alert>}
             {tooMuch && <Alert tone="info">Keep size × groups at 40,000 or less per run.</Alert>}
-            <Button className="w-full" busy={busy} disabled={denseTooBig || tooMuch} onClick={run}>
+            <Button className="w-full py-3" busy={busy} disabled={denseTooBig || tooMuch} onClick={run}>
               ▶ Run on AWS Lambda
             </Button>
           </div>
@@ -105,55 +129,73 @@ export default function Lab() {
             Results
           </CardTitle>
           {error && <Alert tone="error">{error}</Alert>}
-          {!result && !error && <p className="text-sm text-slate-500">Pick a setup and press Run.</p>}
+          {!result && !error && (
+            <div className="rounded-2xl border-2 border-dashed border-ink/25 bg-cream/60 px-5 py-10 text-center">
+              <p className="font-display text-lg font-bold text-ink">Ready when you are</p>
+              <p className="mt-1 text-sm text-muted">Pick a group size and rule mix, then hit Run to watch the live Lambda timings.</p>
+            </div>
+          )}
           {result && (
-            <div className="space-y-5">
+            <div className="animate-rise space-y-5">
               <div className="flex flex-wrap gap-2">
-                {result.allValid ? <Badge tone="green">✓ Every draw and repair verified valid</Badge> : <Badge tone="red">Invalid result found</Badge>}
-                <Badge>{result.runs.toLocaleString("en-IN")} groups × {result.groupSize.toLocaleString("en-IN")} people</Badge>
+                {result.allValid ? (
+                  <Badge tone="green">✓ Every draw and repair verified valid</Badge>
+                ) : (
+                  <Badge tone="red">Invalid result found</Badge>
+                )}
+                <Badge>
+                  {result.runs.toLocaleString("en-IN")} {result.runs === 1 ? "group" : "groups"} × {result.groupSize.toLocaleString("en-IN")} people
+                </Badge>
                 {result.impossible > 0 && <Badge tone="gold">{result.impossible} impossible (explained)</Badge>}
               </div>
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 {[
-                  ["Draw (median)", `${result.drawMs.p50} ms`],
-                  ["Draw (p95)", `${result.drawMs.p95} ms`],
-                  ["Draw (slowest)", `${result.drawMs.max} ms`],
-                ].map(([label, value]) => (
-                  <div key={label} className="rounded-xl bg-night/60 p-3">
-                    <p className="text-xs text-slate-400">{label}</p>
-                    <p className="mt-1 text-xl font-semibold text-white">{value}</p>
+                  ["Draw (median)", `${result.drawMs.p50} ms`, "bg-cream"],
+                  ["Draw (p95)", `${result.drawMs.p95} ms`, "bg-mustard/30"],
+                  ["Draw (slowest)", `${result.drawMs.max} ms`, "bg-[#ffe0dc]"],
+                ].map(([label, value, bg]) => (
+                  <div key={label} className={`rounded-2xl border-2 border-ink ${bg} p-3 shadow-chunky-sm`}>
+                    <p className="text-xs font-bold text-muted">{label}</p>
+                    <p className="mt-1 whitespace-nowrap font-display text-xl font-extrabold text-ink sm:text-2xl">{value}</p>
                   </div>
                 ))}
               </div>
               {result.repairs > 0 && (
                 <div>
-                  <p className="mb-2 text-sm text-slate-300">
-                    Dropout repairs: <b>{result.repairs}</b> (median {result.repairMs.p50} ms). How many matches each repair changed:
+                  <p className="mb-2.5 text-sm text-ink">
+                    Dropout repairs: <b>{result.repairs}</b> (median <b>{result.repairMs.p50} ms</b>). How many chits each repair changed:
                   </p>
-                  <div className="space-y-1.5">
+                  <div className="space-y-2">
                     {sizes.map(([size, count]) => (
-                      <div key={size} className="flex items-center gap-2 text-sm">
-                        <span className="w-24 shrink-0 text-slate-400">
+                      <div key={size} className="flex items-center gap-3 text-sm">
+                        <span className="w-24 shrink-0 font-bold text-muted">
                           {size} {size === "1" ? "change" : "changes"}
                         </span>
-                        <div className="h-5 rounded bg-holly/70" style={{ width: `${Math.max(4, (count / maxCount) * 100)}%` }} />
-                        <span className="text-slate-300">{count}</span>
+                        <div className="h-5 flex-1 overflow-hidden rounded-full border-2 border-ink bg-cream">
+                          <div
+                            className="h-full rounded-full bg-pine transition-all duration-300"
+                            style={{ width: `${Math.max(4, (count / maxCount) * 100)}%` }}
+                          />
+                        </div>
+                        <span className="w-10 shrink-0 text-right font-bold text-ink">{count}</span>
                       </div>
                     ))}
                   </div>
                 </div>
               )}
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-muted">
                 Methods used:{" "}
-                {Object.entries(result.methods)
-                  .map(([m, c]) => `${m} ×${c}`)
-                  .join(", ") || "n/a"}
-                . "rejection" is exactly uniform; the MCMC fallbacks handle very dense rules.
+                <span className="font-mono font-semibold text-ink">
+                  {Object.entries(result.methods)
+                    .map(([m, c]) => `${m} ×${c}`)
+                    .join(", ") || "n/a"}
+                </span>
+                . &ldquo;rejection&rdquo; is exactly uniform; the MCMC fallbacks handle very dense rules.
               </p>
               {result.impossibleExample && (
                 <Alert tone="info">
-                  Example impossible group: {result.impossibleExample.people} people could only buy for {result.impossibleExample.options}.
-                  The engine explains this instead of failing silently.
+                  <b>Example impossible group:</b> {result.impossibleExample.people} people could only buy for{" "}
+                  {result.impossibleExample.options}. The engine explains this instead of failing silently.
                 </Alert>
               )}
             </div>
@@ -161,25 +203,32 @@ export default function Lab() {
         </Card>
       </div>
 
-      <Card>
-        <CardTitle hint="Run on GitHub Actions with random and deliberately nasty groups (sizes 2 to 1,000).">Stress test: 100,000 groups, 0 failures</CardTitle>
-        <div className="grid gap-3 sm:grid-cols-4">
+      <Card className="bg-paper">
+        <CardTitle hint="Run on GitHub Actions with random and deliberately nasty groups (sizes 2 to 1,000).">
+          Stress test: 100,000 groups, 0 failures
+        </CardTitle>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {[
-            ["72,866", "valid draws, all verified"],
-            ["27,134", "impossible groups, all explained"],
-            ["121,111", "dropout repairs, all valid"],
-            ["80%", "of repairs changed just 1 match"],
-          ].map(([big, small]) => (
-            <div key={small} className="rounded-xl bg-night/60 p-4">
-              <p className="text-2xl font-bold text-gold">{big}</p>
-              <p className="mt-1 text-xs text-slate-400">{small}</p>
+            ["72,866", "valid draws, all verified", "bg-[#e3f4ea]"],
+            ["27,134", "impossible groups, all explained", "bg-[#ffe0dc]"],
+            ["121,111", "dropout repairs, all valid", "bg-mustard/40"],
+            ["80%", "of repairs changed just 1 chit", "bg-cream"],
+          ].map(([big, small, bg]) => (
+            <div key={small} className={`rounded-2xl border-2 border-ink ${bg} p-4 shadow-chunky-sm`}>
+              <p className="font-display text-3xl font-extrabold text-ink">{big}</p>
+              <p className="mt-1 text-xs font-bold text-ink/75">{small}</p>
             </div>
           ))}
         </div>
-        <p className="mt-4 text-sm text-slate-400">
+        <p className="mt-4 text-sm text-muted">
           Small groups were also checked against brute force: every repair used the true minimum number of changes.{" "}
-          <a className="text-gold hover:underline" href="https://github.com/lvl1ralts/AWS_secret_santa/tree/main/docs/results" target="_blank" rel="noreferrer">
-            Raw results
+          <a
+            className="font-bold text-santa hover:underline"
+            href="https://github.com/lvl1ralts/AWS_secret_santa/tree/main/docs/results"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Raw results →
           </a>
         </p>
       </Card>

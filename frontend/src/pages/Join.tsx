@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { api, ApiError } from "../api";
-import { Alert, Button, Card, CardTitle, Field, inputClass } from "../components/ui";
+import { GiftLogo } from "../components/art";
+import { Alert, Button, Card, Field, inputClass } from "../components/ui";
 import { rememberGroup, saveToken } from "../tokens";
 
 interface Joined {
@@ -36,19 +37,28 @@ export default function Join() {
   }
 
   return (
-    <div className="mx-auto max-w-md">
-      <Card>
-        <CardTitle hint="No signup. You'll get your own private link.">You're invited to a Secret Santa 🎁</CardTitle>
-        <form onSubmit={join} className="space-y-4">
+    <div className="mx-auto max-w-md pt-8 sm:pt-6">
+      <Card className="relative">
+        <GiftLogo className="absolute -top-8 right-6 h-16 w-16 rotate-12 animate-wiggle" />
+        <p className="text-sm font-bold uppercase tracking-widest text-santa">You're invited</p>
+        <h1 className="mt-1 font-display text-3xl font-extrabold leading-tight">Hop into the Secret Santa</h1>
+        <p className="mt-2 text-sm text-muted">No signup, no app. Just your name, and you'll get your own private link.</p>
+        <form onSubmit={join} className="mt-6 space-y-4">
           <Field label="Invite code">
-            <input className={`${inputClass} font-mono uppercase`} required value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} maxLength={12} />
+            <input
+              className={`${inputClass} text-center font-mono text-xl uppercase tracking-[0.3em]`}
+              required
+              value={code}
+              onChange={(e) => setCode(e.target.value.toUpperCase())}
+              maxLength={12}
+            />
           </Field>
-          <Field label="Your name" hint="Use the name your friends know you by.">
+          <Field label="Your name" hint="The name your friends know you by.">
             <input className={inputClass} required maxLength={40} value={name} onChange={(e) => setName(e.target.value)} placeholder="Priya" autoFocus />
           </Field>
           {error && <Alert tone="error">{error}</Alert>}
-          <Button type="submit" busy={busy} className="w-full">
-            Join the group
+          <Button type="submit" busy={busy} className="w-full py-3 text-base">
+            I'm in! 🎄
           </Button>
         </form>
       </Card>
