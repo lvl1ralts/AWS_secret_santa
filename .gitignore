@@ -27,3 +27,7 @@ dist/
 Thumbs.db
 .vscode/
 .idea/
+
+# Frontend env files only hold the public API URL
+!frontend/.env.production
+!frontend/.env.development

@@ -1,0 +1,34 @@
+@import "tailwindcss";
+
+@theme {
+  --color-night: #0b1020;
+  --color-panel: #121a33;
+  --color-panel2: #18223f;
+  --color-line: #26335a;
+  --color-gold: #f5c451;
+  --color-holly: #34d399;
+  --color-berry: #f87171;
+  --font-sans: "Segoe UI", Inter, system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  background-color: var(--color-night);
+  background-image:
+    radial-gradient(circle at 15% 10%, rgba(245, 196, 81, 0.08), transparent 35%),
+    radial-gradient(circle at 85% 0%, rgba(248, 113, 113, 0.08), transparent 30%),
+    radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: auto, auto, 22px 22px;
+  color: #e2e8f0;
+}
+
+input,
+select,
+textarea {
+  color-scheme: dark;
+}
