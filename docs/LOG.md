@@ -136,3 +136,30 @@ How the app gets onto AWS, written up in [05-deployment.md](05-deployment.md):
 Decision: deploy each piece to AWS as soon as it works (backend first, then the frontend), instead of one big deploy at the end. That way problems with the new AWS account show up early, and there's always a working live version.
 
 ### 17:01 · Started M1: draw engine
+
+### 17:08 · M1 done: draw engine works and is tested
+
+**Built** (`backend/src/santa_engine/`, pure Python, no AWS code):
+- `feasibility.py`: fast path (everyone has ≥ n/2 options → guaranteed), else Hopcroft–Karp; impossible groups get a Hall certificate plus rule removals that would fix them
+- `sampling.py`: rejection sampling (exactly uniform); `swap_mcmc` fallback for big groups with many rules; `matching_mcmc` fallback for dense rules; every draw passes an independent verifier before it's returned
+- `repair.py`: dropout repair and late joiner via the shortest alternating path (fewest changes)
+- `verify.py`: independent checkers that share no code with the solvers
+
+**Tests:** 29 passing in about 4 s (unit cases, Hypothesis property tests on random groups, brute-force checks that repairs are truly minimal, a chi-square fairness test). Lint clean.
+
+**Local stress run** (500 random + adversarial groups, up to 200 people): **0 failures**, 548 dropout repairs, 78% of repairs changed exactly 1 assignment.
+
+**Benchmark (laptop):**
+
+| Target | Measured |
+|---|---|
+| 100 people, draw p99 < 20 ms | 1.9 ms |
+| 1,000 people, draw p99 < 200 ms | 32.7 ms |
+| 1,000 people, dense adversarial rules, < 2 s | 0.76 s |
+| 1,000 people, repair p99 < 20 ms | 10.8 ms |
+
+**Added:** `bench/` (generators, stress runner, benchmark) and GitHub Actions: `ci.yml` runs lint + tests + a 2,000-group stress run on every push; `stress.yml` (manual) runs the full 100k stress, the benchmark and the fairness test on GitHub's machines.
+
+**Design note:** the fallback's mixing loop uses a fast generator seeded with 128 bits from the secure RNG (see design doc §2.3).
+
+**Next (M2):** AWS backend: SAM template, DynamoDB, KMS envelope encryption, API. Needs AWS credentials on the laptop.

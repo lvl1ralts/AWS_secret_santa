@@ -1,0 +1,33 @@
+name: stress
+
+on:
+  workflow_dispatch:
+    inputs:
+      instances:
+        description: "Number of random groups"
+        default: "100000"
+
+jobs:
+  stress:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - name: stress run
+        run: python -m bench.stress --instances ${{ inputs.instances }} --workers 4 --out results/stress.json
+      - name: benchmark
+        run: python -m bench.benchmark --out results/benchmark.md
+      - name: fairness
+        run: pytest tests/engine/test_fairness.py -q | tee results/fairness.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stress-results
+          path: backend/results/

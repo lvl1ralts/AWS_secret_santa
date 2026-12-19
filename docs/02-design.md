@@ -51,6 +51,10 @@ An independent verifier re-checks every certificate (`|N(S)| < |S|` using only t
 
 **Why a secure RNG:** Python's default `random` (Mersenne Twister) can be reconstructed from its outputs. Anyone who could observe enough draws could then predict assignments. `secrets.SystemRandom` uses the OS's secure generator.
 
+**Implementation note (as built):** the shuffles use `secrets.SystemRandom` directly. The fallback's inner mixing loop runs tens of thousands of steps, so it uses a fast generator seeded with 128 fresh bits from the secure one, once per draw. The seed is unpredictable and the raw random stream is never exposed (each person only sees their own receiver).
+
+**Fallback, as built:** there are two fallbacks. `swap_mcmc` (shuffle, fix violations with valid swaps, then mix) handles big groups with sparse rules without building the n² graph. `matching_mcmc` (Hopcroft–Karp, then mix) handles dense rules.
+
 ### 2.4 Dropout repair (FR-9, FR-10)
 Suppose `x` leaves. Let `a` be x's Santa (`f(a) = x`) and `c` the person x was buying for (`f(x) = c`). After removing x, giver `a` has nobody and receiver `c` has no Santa. Everyone else is still fine.
 
