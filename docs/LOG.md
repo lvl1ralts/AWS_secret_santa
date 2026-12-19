@@ -27,7 +27,7 @@ wishlist privately, and tell each person who they drew.
 **Submission needs.** A public GitHub repo, a demo video under 3 minutes on YouTube (public or unlisted),
 and a short writeup (problem, build, where AWS fits, AI tools used).
 
-**Team.** 2 people.
+**Team.** Solo build.
 
 ### 16:35 · Decisions
 
@@ -35,7 +35,7 @@ and a short writeup (problem, build, where AWS fits, AI tools used).
 |---|---|---|
 | Repo | `lvl1ralts/AWS_secret_santa`, created today, **private for now** | Must be switched to **public** before submitting |
 | Commits | Small, frequent commits from the terminal (git + GitHub CLI) | The rules check that git history matches the event dates |
-| Logging | This file records every plan, decision and fix from kickoff onward | So both teammates (and judges) can follow the build |
+| Logging | This file records every plan, decision and fix from kickoff onward | So anyone (including judges) can follow the build |
 | App name | **Not decided yet.** Shortlist: GiftLoop, SealedSanta | Needed for the video and writeup |
 
 ### 16:35 · Planned feature set (first draft)
@@ -120,7 +120,7 @@ Everything else (groups, invite links, wishlists, rules UI) exists only to suppo
 | M5 · Video and writeup ready | Sun 20:00 |
 | Submitted (repo made public first) | Sun 22:00 |
 
-**Needed from the team before M2:** AWS credentials configured on the laptop (`aws configure`, region `ap-south-1`) and a budget alert set. App name is still open (GiftLoop, SealedSanta or other).
+**Needed before M2:** AWS credentials configured on the laptop (`aws configure`, region `ap-south-1`) and a budget alert set. App name is still open (GiftLoop, SealedSanta or other).
 
 ### 16:55 · Deployment plan
 
@@ -128,7 +128,7 @@ How the app gets onto AWS, written up in [05-deployment.md](05-deployment.md):
 - **Backend:** one SAM template (`backend/template.yaml`) → `sam build` + `sam deploy` → CloudFormation stack `secret-santa` in ap-south-1 with API Gateway, Lambda, DynamoDB, the KMS key and its policy, and the IAM role. Updates are the same two commands, with automatic rollback on failure.
 - **Frontend:** `npm run build` → zip uploaded to **Amplify Hosting** with the AWS CLI (manual deployment) → HTTPS URL. S3 static website is the backup.
 - **GitHub:** holds the code and runs tests and the stress run in Actions. It doesn't deploy (an OIDC deploy role isn't worth the time).
-- **One-time setup by a teammate:** root MFA, a $10 budget alert, IAM user `santa-dev`, then `aws configure` (region ap-south-1) in their own terminal.
+- **One-time setup:** root MFA, a $10 budget alert, IAM user `santa-dev`, then `aws configure` (region ap-south-1) in their own terminal.
 - **Expected cost:** well under $1 for the event (the KMS key is the only paid item, about $1/month prorated).
 
 ### 17:01 · Deploy as we go
@@ -168,6 +168,28 @@ Decision: deploy each piece to AWS as soon as it works (backend first, then the 
 
 Written so far in `backend/src/santa_api/`: `config.py` (limits like 500 members max), `errors.py` (plain-language API errors), `tokens.py` (128-bit secret links, stored only as SHA-256 hashes), `crypto.py` (KMS envelope encryption with AES-256-GCM, encryption context bound to group and purpose), `store.py` (DynamoDB single-table access and transactions).
 
-Still to do: `service.py` (use cases), the Lambda handler, the SAM template, and API tests with mocked AWS. Paused here so a teammate can set up AWS credentials (`docs/05-deployment.md` §2); deploying waits for that.
+Still to do: `service.py` (use cases), the Lambda handler, the SAM template, and API tests with mocked AWS. Paused here to set up AWS credentials (`docs/05-deployment.md` §2); deploying waits for that.
 
 CI on GitHub passed for the engine commit. The full 100k stress run is running in GitHub Actions.
+
+### 17:46 · Full 100k stress run passed (GitHub Actions)
+
+Ran on GitHub's machines (`stress.yml`, 23 minutes, 4 workers). Results committed in [results/](results/).
+
+| | Result |
+|---|---|
+| Random + adversarial groups | **100,000** (sizes 2 to 1,000) |
+| Valid draws | 72,866, **all verified valid** |
+| Impossible groups | 27,134, **every explanation verified** |
+| Dropout repairs | 121,111, all valid; 80% changed exactly 1 assignment, 98% changed at most 2 |
+| Repairs checked minimal by brute force | all small-group repairs (n ≤ 7) matched the true minimum |
+| Failures / crashes | **0 / 0** |
+| Method used | rejection 48,443 · swap_mcmc 8,233 · matching_mcmc 16,190 |
+
+**Benchmark on GitHub's runner** (couples + 2% random rules): 100 people: draw p99 5.7 ms · 1,000 people: draw p99 46 ms, repair p99 14.7 ms · 5,000 people: draw p99 391 ms · 1,000 people, 60% dense adversarial rules: draw 0.69 s. All targets met (NFR-P1 to P4). Fairness chi-square test passed.
+
+Note: the stress run's latency buckets mix in the deliberately adversarial families (dense rules, near-impossible groups), so its p99s are higher than the typical-rules benchmark. Typical-rules targets are judged by the benchmark table.
+
+### 17:46 · Plan updated: solo build
+
+Timeline in [03-implementation-plan.md](03-implementation-plan.md) §4 rewritten for one person: backend deploy by 22:00 tonight, website by 02:00, Engine Lab + privacy audit Sunday morning, feature freeze 15:00, video + writeup by 19:30, submit by 22:00.

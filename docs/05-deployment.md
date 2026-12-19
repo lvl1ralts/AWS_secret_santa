@@ -25,7 +25,7 @@ There are two separate deploys:
 
 GitHub doesn't deploy anything. It holds the code, and GitHub Actions runs tests. We deploy from the laptop because it's the simplest and most reliable path in the time we have.
 
-## 2. One-time setup (a teammate does this, about 15 minutes)
+## 2. One-time setup (about 15 minutes)
 
 In the AWS console (browser, signed in with the account's root email):
 1. **Turn on MFA** for the root user (Account menu → Security credentials). Recommended.
@@ -123,7 +123,7 @@ The **$10 budget alert** emails us if anything unexpected happens. API Gateway t
 
 | When | What |
 |---|---|
-| Sat ~21:30 (start of M2) | One-time AWS setup done by a teammate; `aws sts get-caller-identity` works |
+| Sat ~21:30 (start of M2) | One-time AWS setup done; `aws sts get-caller-identity` works |
 | Sat ~23:00 | First `sam deploy --guided`; `/health` and a test draw work via curl |
 | Sun ~10:00 | First frontend deploy to Amplify; live URL works on a phone |
 | Sun until 16:00 | Redeploy after each change (`sam deploy`, `deploy_frontend.ps1`) |

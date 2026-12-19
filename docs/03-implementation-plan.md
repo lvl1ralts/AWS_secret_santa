@@ -1,6 +1,6 @@
 # 03 · Implementation Plan
 
-What we build, in what order, with what tools, and who does what. Design details are in [02-design.md](02-design.md).
+What we build, in what order, and with what tools. Design details are in [02-design.md](02-design.md).
 
 ## 1. Tech stack decisions
 
@@ -131,18 +131,19 @@ def verify_certificate(problem: Problem, cert: Certificate) -> bool
 
 ## 4. Build order and timeline
 
-All times IST. **A** = backend/engine owner, **B** = frontend/video owner. Each milestone ends with a commit, a push and a LOG.md entry.
+All times IST. Solo build. Each milestone ends with a commit, a push and a LOG.md entry, and each piece is deployed as soon as it works.
 
-| When | A (engine + backend) | B (frontend + story) | Milestone |
-|---|---|---|---|
-| **Sat 17:30–21:30** | Engine: model, matching, feasibility + certificate, sampling, repair, verify. Tests: unit + property + brute-force oracle | Vite app scaffold; Home, Organiser and Member screens against a mock API | **M1: engine passes all tests** |
-| **Sat 21:30–01:30** | SAM template (table, KMS key + policy, role, API, function); store, crypto, tokens, service; API routes; moto tests; first deploy | Wire screens to the real API shape; Engine Lab UI | **M2: deployed API, draw + repair + privacy work via curl** |
-| **Sun 09:00–13:00** | Stress + benchmark + fairness scripts, run in GitHub Actions; privacy audit script; fix anything found | Amplify deploy; end-to-end flows on phone; error and empty states | **M3: live URL, full flow works, numbers published** |
-| **Sun 13:00–16:00** | Stretch only if M3 is green (late joiner); README results section; architecture diagram | UI polish; copy; screen recordings of each flow | **M4: feature freeze at 16:00** |
-| **Sun 16:00–20:00** | Writeup (problem, build, AWS, AI tools used) | Video: script, record, edit to ≤ 2:55, upload unlisted | **M5: video + writeup ready** |
-| **Sun 20:00–22:00** | Make the repo **public**, final checks, submit | Check the video plays signed out | **Submitted by 22:00** (2 h buffer) |
+| When | Work | Milestone |
+|---|---|---|
+| **Sat (done by 17:45)** | Engine: model, matching, feasibility + certificate, sampling, repair, verify; unit, property, oracle and fairness tests; stress + benchmark tooling; CI | **M1: done** (100k stress run passed) |
+| **Sat 18:00–22:00** | Backend: service (use cases), Lambda handler, SAM template (table, KMS key + policy, role, API); API tests with mocked AWS; deploy as soon as AWS credentials work | **M2: deployed API, draw + repair + privacy work via curl** |
+| **Sat 22:00–02:00** | Frontend: Home, Organiser and Member screens against the live API; first Amplify deploy | **M3a: live website** |
+| **Sun 09:00–12:00** | Engine Lab page; privacy audit script against the live stack; README results section | **M3: full flow live, numbers published** |
+| **Sun 12:00–15:00** | UI polish, error states, architecture diagram, screen recordings | **M4: feature freeze at 15:00** |
+| **Sun 15:00–19:30** | Video (script, record, edit to ≤ 2:55, upload unlisted) and writeup | **M5: video + writeup ready** |
+| **Sun 19:30–22:00** | Make the repo **public**, check the video plays signed out, final checks, submit | **Submitted by 22:00** (2 h buffer) |
 
-**Prerequisite from the team before M2 (Sat ~21:30):** AWS credentials configured on the laptop (`aws configure`, region `ap-south-1`) and a budget alert set. AWS CLI 2.44.2 and SAM CLI 1.175.0 are already installed.
+**Prerequisite for M2:** AWS credentials configured on the laptop (`aws configure`, region `ap-south-1`) and a budget alert set. AWS CLI 2.44.2 and SAM CLI 1.175.0 are already installed.
 
 ## 5. Cut list (cut from the bottom, never the top)
 
@@ -180,7 +181,7 @@ npm install
 npm run dev
 ```
 
-**AWS (once, by a teammate, in their own terminal):** create a $10 budget alert, create an IAM user for the CLI, then run `aws configure` with region `ap-south-1`. Never paste keys into chat or commit them.
+**AWS (once, in your own terminal):** create a $10 budget alert, create an IAM user for the CLI, then run `aws configure` with region `ap-south-1`. Never paste keys into chat or commit them.
 
 **Deploy:**
 ```powershell

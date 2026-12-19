@@ -5,6 +5,21 @@ and tell each person who they drew. Built on AWS for WeMakeDevs Winter Hacks 202
 
 **Status:** draw engine done and tested (M1). Building the AWS backend next. See the [project log](docs/LOG.md) for every decision and update.
 
+## Results so far
+
+**Stress test: 100,000 random and adversarial groups, 0 failures** (run on GitHub Actions, [raw results](docs/results/stress.json)):
+- 72,866 valid draws, every one independently verified
+- 27,134 impossible groups, every explanation verified
+- 121,111 dropout repairs, all valid; 80% changed exactly one assignment; small-group repairs proven minimal by brute force
+
+**Speed** (couples + 2% random rules, [full table](docs/results/benchmark.md)):
+
+| Group size | Draw p99 | Repair p99 |
+|---|---|---|
+| 100 | 5.7 ms | 0.4 ms |
+| 1,000 | 46 ms | 14.7 ms |
+| 5,000 | 391 ms | 503 ms |
+
 ## Docs
 - [Requirements](docs/01-requirements.md)
 - [Design](docs/02-design.md)
