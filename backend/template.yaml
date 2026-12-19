@@ -1,0 +1,162 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Secret Santa: fair draws with off-limits pairs, minimal dropout repair, and assignments
+  nobody can read (not the organiser, not the database, not the AWS admin user).
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Architectures: [x86_64]
+    MemorySize: 1024 # more memory = more CPU for the draw engine
+    Timeout: 29
+    Environment:
+      Variables:
+        TABLE_NAME: !Ref Table
+        KEY_ID: !GetAtt DrawKey.Arn
+        POWERTOOLS_SERVICE_NAME: secret-santa
+        POWERTOOLS_LOG_LEVEL: INFO
+
+Resources:
+  Table:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: PK, AttributeType: S }
+        - { AttributeName: SK, AttributeType: S }
+      KeySchema:
+        - { AttributeName: PK, KeyType: HASH }
+        - { AttributeName: SK, KeyType: RANGE }
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+      SSESpecification:
+        SSEEnabled: true
+
+  ApiRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: table-access
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - dynamodb:GetItem
+                  - dynamodb:PutItem
+                  - dynamodb:UpdateItem
+                  - dynamodb:DeleteItem
+                  - dynamodb:Query
+                  - dynamodb:ConditionCheckItem
+                Resource: !GetAtt Table.Arn
+      # KMS access is granted by the key policy below, not here.
+
+  DrawKey:
+    Type: AWS::KMS::Key
+    Properties:
+      Description: Encrypts Secret Santa draws and wishlists. Only the API Lambda role can use it.
+      EnableKeyRotation: true
+      PendingWindowInDays: 7
+      KeyPolicy:
+        Version: "2012-10-17"
+        Statement:
+          # Admins can manage the key but can NOT encrypt, decrypt or create grants.
+          # (A grant would let an admin give themselves Decrypt.) Changing this policy is
+          # possible, but it's an explicit act that CloudTrail records.
+          - Sid: AccountCanManageButNotUseTheKey
+            Effect: Allow
+            Principal: { AWS: !Sub "arn:aws:iam::${AWS::AccountId}:root" }
+            Action:
+              - kms:DescribeKey
+              - kms:EnableKey
+              - kms:DisableKey
+              - kms:PutKeyPolicy
+              - kms:GetKeyPolicy
+              - kms:ListKeyPolicies
+              - kms:EnableKeyRotation
+              - kms:DisableKeyRotation
+              - kms:GetKeyRotationStatus
+              - kms:ListKeyRotations
+              - kms:RotateKeyOnDemand
+              - kms:ListGrants
+              - kms:RevokeGrant
+              - kms:ListResourceTags
+              - kms:TagResource
+              - kms:UntagResource
+              - kms:UpdateKeyDescription
+              - kms:CreateAlias
+              - kms:UpdateAlias
+              - kms:DeleteAlias
+              - kms:ScheduleKeyDeletion
+              - kms:CancelKeyDeletion
+            Resource: "*"
+          - Sid: OnlyTheApiCanEncryptAndDecrypt
+            Effect: Allow
+            Principal: { AWS: !GetAtt ApiRole.Arn }
+            Action:
+              - kms:GenerateDataKey
+              - kms:Decrypt
+            Resource: "*"
+            Condition:
+              StringEquals:
+                kms:EncryptionContext:app: secret-santa
+
+  DrawKeyAlias:
+    Type: AWS::KMS::Alias
+    Properties:
+      AliasName: alias/secret-santa-draws
+      TargetKeyId: !Ref DrawKey
+
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins: ["*"]
+        AllowHeaders: [authorization, content-type]
+        AllowMethods: [GET, POST, PUT, DELETE, OPTIONS]
+        MaxAge: 300
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 50
+        ThrottlingRateLimit: 20
+
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: handlers.api.handler
+      Role: !GetAtt ApiRole.Arn
+      Events:
+        Proxy:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /{proxy+}
+            Method: ANY
+
+  ApiLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${ApiFunction}
+      RetentionInDays: 14
+
+Outputs:
+  ApiUrl:
+    Description: Base URL of the API
+    Value: !Sub https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com
+  TableName:
+    Value: !Ref Table
+  KeyArn:
+    Value: !GetAtt DrawKey.Arn
+  ApiRoleArn:
+    Value: !GetAtt ApiRole.Arn
+  FunctionName:
+    Value: !Ref ApiFunction
