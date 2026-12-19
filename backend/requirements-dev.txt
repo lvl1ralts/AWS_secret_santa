@@ -1,3 +1,6 @@
 pytest>=8
 hypothesis>=6.100
 ruff>=0.6
+-r src/requirements.txt
+boto3>=1.35
+moto[dynamodb]>=5.0

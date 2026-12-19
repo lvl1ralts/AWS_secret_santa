@@ -163,3 +163,11 @@ Decision: deploy each piece to AWS as soon as it works (backend first, then the 
 **Design note:** the fallback's mixing loop uses a fast generator seeded with 128 bits from the secure RNG (see design doc §2.3).
 
 **Next (M2):** AWS backend: SAM template, DynamoDB, KMS envelope encryption, API. Needs AWS credentials on the laptop.
+
+### 17:14 · M2 started: backend building blocks
+
+Written so far in `backend/src/santa_api/`: `config.py` (limits like 500 members max), `errors.py` (plain-language API errors), `tokens.py` (128-bit secret links, stored only as SHA-256 hashes), `crypto.py` (KMS envelope encryption with AES-256-GCM, encryption context bound to group and purpose), `store.py` (DynamoDB single-table access and transactions).
+
+Still to do: `service.py` (use cases), the Lambda handler, the SAM template, and API tests with mocked AWS. Paused here so a teammate can set up AWS credentials (`docs/05-deployment.md` §2); deploying waits for that.
+
+CI on GitHub passed for the engine commit. The full 100k stress run is running in GitHub Actions.

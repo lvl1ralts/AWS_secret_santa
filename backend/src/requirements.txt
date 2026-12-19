@@ -1,0 +1,2 @@
+aws-lambda-powertools>=3.4,<4
+cryptography>=43
