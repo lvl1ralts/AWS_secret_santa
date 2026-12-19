@@ -3,7 +3,13 @@
 A Christmas gift exchange for friends in different cities: set a budget, share wishlists privately,
 and tell each person who they drew. Built on AWS for WeMakeDevs Winter Hacks 2026.
 
-**Status:** planning. See the [project log](docs/LOG.md) for every decision and update.
+**Status:** design done, building the engine next. See the [project log](docs/LOG.md) for every decision and update.
+
+## Docs
+- [Requirements](docs/01-requirements.md)
+- [Design](docs/02-design.md)
+- [Implementation plan](docs/03-implementation-plan.md)
+- [Test plan](docs/04-test-plan.md)
 
 ## The hard parts we're solving
 1. **A valid draw when some pairs are off-limits**: always find one if it exists, explain why if it doesn't, and keep it fair.

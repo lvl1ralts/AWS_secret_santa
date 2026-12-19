@@ -78,3 +78,46 @@ and a short writeup (problem, build, where AWS fits, AI tools used).
 2. Write the feature spec and architecture in `docs/`.
 3. AWS account setup: budget alert, IAM user, `aws configure` (the AWS CLI and SAM CLI are already installed on the dev laptop).
 4. Start building the draw algorithm and its tests first, since it's the core hard part.
+
+### 16:49 · Scope locked: three focus features
+
+Following "one feature that works beats five that almost do", the build centres on:
+- **F1 · Draw engine:** fast, never produces an invalid draw, explains impossible rules
+- **F2 · Dropout repair:** fixes the draw with the fewest possible changes, proven minimal
+- **F3 · Privacy:** nobody (organiser, database reader, AWS admin) can see who drew whom
+
+Everything else (groups, invite links, wishlists, rules UI) exists only to support these. Stretch items (late joiner, addresses, reveal day, anonymous questions, AI gift ideas) wait until the three are done, tested and deployed.
+
+### 16:49 · SDLC docs written
+
+- [01-requirements.md](01-requirements.md): problem, users, scope, functional requirements (FR-1 to FR-15), performance, reliability, fairness, privacy targets, acceptance criteria
+- [02-design.md](02-design.md): architecture, engine algorithms with proofs, privacy threat model, data model, API, concurrency
+- [03-implementation-plan.md](03-implementation-plan.md): stack decisions, repo layout, engine API contract, timeline, cut list, setup
+- [04-test-plan.md](04-test-plan.md): property invariants, brute-force oracle, stress, benchmark, fairness, privacy audit, QA checklist
+
+### 16:49 · Key technical decisions
+
+| Decision | Choice | Why |
+|---|---|---|
+| Engine language | **Python 3.12**, not C++ | Group sizes are small (5 to 500), so the algorithm matters far more than the language. C++ would need a custom Lambda runtime and a second codebase, and a C++ stress test wouldn't test the code that actually runs. We prove speed with benchmarks instead |
+| Draw model | Bipartite perfect matching | Gives proven algorithms (Hopcroft–Karp), proofs and exact explanations (Hall's theorem) |
+| Feasibility | Fast path if everyone has at least n/2 options (guaranteed feasible), else Hopcroft–Karp | O(n) for real groups, O(E·√V) worst case |
+| Impossible rules | Hall certificate: "these k people can only buy for fewer than k people", plus rule removals that fix it | Explains the problem instead of just failing |
+| Fair draw | Rejection sampling with a cryptographically secure RNG (exactly uniform); matching + random swaps as a fallback for dense rules (approximately uniform, labelled) | Exact uniform sampling in general is #P-hard, so we're honest about the fallback |
+| Dropout repair | Shortest alternating path (BFS) from the leaver's Santa to the leaver's recipient | Provably the fewest changed assignments; usually exactly 1 |
+| Privacy | Whole draw stored as one AES-256-GCM blob with a KMS data key; key policy lets only the Lambda role decrypt; CloudTrail logs every decrypt; tokens stored as SHA-256 hashes | Even the AWS admin user gets AccessDenied on decrypt; nobody can tell which entries changed in a repair |
+| Login | Personal secret links (128-bit tokens), no accounts | Friends join in under a minute with no signup. Cognito is deferred unless time allows |
+| Stress runs | GitHub Actions, not the laptop | Keeps load off the laptop; results committed to `docs/results/` |
+
+### 16:49 · Timeline (IST)
+
+| Milestone | Target |
+|---|---|
+| M1 · Engine passes all tests | Sat 21:30 |
+| M2 · API deployed; draw, repair and privacy work | Sun 01:30 |
+| M3 · Live URL, full flow, numbers published | Sun 13:00 |
+| M4 · Feature freeze | Sun 16:00 |
+| M5 · Video and writeup ready | Sun 20:00 |
+| Submitted (repo made public first) | Sun 22:00 |
+
+**Needed from the team before M2:** AWS credentials configured on the laptop (`aws configure`, region `ap-south-1`) and a budget alert set. App name is still open (GiftLoop, SealedSanta or other).
