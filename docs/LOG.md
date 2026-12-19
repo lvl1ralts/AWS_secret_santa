@@ -121,3 +121,12 @@ Everything else (groups, invite links, wishlists, rules UI) exists only to suppo
 | Submitted (repo made public first) | Sun 22:00 |
 
 **Needed from the team before M2:** AWS credentials configured on the laptop (`aws configure`, region `ap-south-1`) and a budget alert set. App name is still open (GiftLoop, SealedSanta or other).
+
+### 16:55 · Deployment plan
+
+How the app gets onto AWS, written up in [05-deployment.md](05-deployment.md):
+- **Backend:** one SAM template (`backend/template.yaml`) → `sam build` + `sam deploy` → CloudFormation stack `secret-santa` in ap-south-1 with API Gateway, Lambda, DynamoDB, the KMS key and its policy, and the IAM role. Updates are the same two commands, with automatic rollback on failure.
+- **Frontend:** `npm run build` → zip uploaded to **Amplify Hosting** with the AWS CLI (manual deployment) → HTTPS URL. S3 static website is the backup.
+- **GitHub:** holds the code and runs tests and the stress run in Actions. It doesn't deploy (an OIDC deploy role isn't worth the time).
+- **One-time setup by a teammate:** root MFA, a $10 budget alert, IAM user `santa-dev`, then `aws configure` (region ap-south-1) in their own terminal.
+- **Expected cost:** well under $1 for the event (the KMS key is the only paid item, about $1/month prorated).

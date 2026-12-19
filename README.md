@@ -10,6 +10,7 @@ and tell each person who they drew. Built on AWS for WeMakeDevs Winter Hacks 202
 - [Design](docs/02-design.md)
 - [Implementation plan](docs/03-implementation-plan.md)
 - [Test plan](docs/04-test-plan.md)
+- [Deployment](docs/05-deployment.md)
 
 ## The hard parts we're solving
 1. **A valid draw when some pairs are off-limits**: always find one if it exists, explain why if it doesn't, and keep it fair.
