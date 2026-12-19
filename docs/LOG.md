@@ -193,3 +193,22 @@ Note: the stress run's latency buckets mix in the deliberately adversarial famil
 ### 17:46 · Plan updated: solo build
 
 Timeline in [03-implementation-plan.md](03-implementation-plan.md) §4 rewritten for one person: backend deploy by 22:00 tonight, website by 02:00, Engine Lab + privacy audit Sunday morning, feature freeze 15:00, video + writeup by 19:30, submit by 22:00.
+
+### 23:10 · M2 done: backend live on AWS
+
+**Built:** `santa_api/service.py` (all use cases), `lab.py` (Engine Lab), `handlers/api.py` (13 HTTP routes with Powertools), `template.yaml` (DynamoDB, IAM role, KMS key + strict key policy + alias, HTTP API with CORS and throttling, Lambda, log group). 39 tests passing (29 engine + 10 API flows with mocked AWS).
+
+**Deployed** with `sam build` + `sam deploy` (first try) → stack `secret-santa` in ap-south-1.
+- API: https://uk1o6kjwbe.execute-api.ap-south-1.amazonaws.com
+- The Windows build packaged the Linux `cryptography` wheel correctly (no Docker needed). Deploy settings saved in `backend/samconfig.toml`.
+
+**Live test** (`scripts/smoke_live.py`, output in [results/live_smoke.txt](results/live_smoke.txt)): **14/14 passed.** Highlights:
+- 8-person group with a blocked pair: draw in 0.21 ms inside Lambda, every person sees exactly one valid recipient, the second draw is refused
+- dropout: **1 of 7** assignments changed; the leaver's link stops working
+- Engine Lab on Lambda: 1,000 people × 5 runs, draw p50 94 ms, all valid
+- the DynamoDB draw item is ciphertext only
+- **the developer's own admin IAM user is DENIED KMS decrypt (AccessDeniedException)**: privacy holds even against the AWS admin
+
+**Decision:** rules for safe deploys: build, deploy, then run `smoke_live.py` after every backend change.
+
+**Next (M3):** the website (Vite + React): Home, Organiser, Member and Engine Lab pages, deployed to Amplify.

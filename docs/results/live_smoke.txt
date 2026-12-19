@@ -1,0 +1,18 @@
+API: https://uk1o6kjwbe.execute-api.ap-south-1.amazonaws.com
+
+PASS  health check
+PASS  create group
+PASS  7 people joined by invite code
+PASS  block a pair (Zyx-1 / Zyx-2)
+PASS  check: A fair draw is possible for all 8 people.
+PASS  draw (rejection, 0.21 ms in Lambda)
+PASS  second draw is refused (exactly one draw)
+PASS  each person sees exactly one valid recipient; blocked pair respected
+PASS  organiser's view contains no assignments
+PASS  dropout repaired: 1 of 7 assignments changed
+PASS  leaver's link no longer works
+PASS  Engine Lab on Lambda: 1,000 people x 5 runs, draw p50 94.079 ms, max 99.28 ms, all valid
+PASS  database holds the draw only as ciphertext
+PASS  admin user secret-santa is DENIED decrypt (AccessDeniedException)
+
+14/14 checks passed | test group o9wCXxDr | 2026-12-19 23:10:29
