@@ -130,3 +130,9 @@ How the app gets onto AWS, written up in [05-deployment.md](05-deployment.md):
 - **GitHub:** holds the code and runs tests and the stress run in Actions. It doesn't deploy (an OIDC deploy role isn't worth the time).
 - **One-time setup by a teammate:** root MFA, a $10 budget alert, IAM user `santa-dev`, then `aws configure` (region ap-south-1) in their own terminal.
 - **Expected cost:** well under $1 for the event (the KMS key is the only paid item, about $1/month prorated).
+
+### 17:01 · Deploy as we go
+
+Decision: deploy each piece to AWS as soon as it works (backend first, then the frontend), instead of one big deploy at the end. That way problems with the new AWS account show up early, and there's always a working live version.
+
+### 17:01 · Started M1: draw engine
