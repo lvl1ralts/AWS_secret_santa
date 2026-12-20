@@ -1,12 +1,8 @@
 import type { ReactNode } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { Bunting, GiftLogo } from "./art";
 
 export default function Layout({ children }: { children: ReactNode }) {
-  const nav = ({ isActive }: { isActive: boolean }) =>
-    `whitespace-nowrap rounded-full border-2 px-2.5 py-1.5 text-xs font-bold transition sm:px-3.5 sm:text-sm ${
-      isActive ? "border-ink bg-mustard text-ink shadow-chunky-sm" : "border-transparent text-muted hover:text-ink"
-    }`;
   return (
     <div className="flex min-h-screen flex-col">
       <header className="bg-cream/90 backdrop-blur">
@@ -17,14 +13,6 @@ export default function Layout({ children }: { children: ReactNode }) {
               Secret Santa<span className="text-santa">, sorted</span>
             </span>
           </Link>
-          <nav className="flex shrink-0 gap-1">
-            <NavLink to="/" end className={nav}>
-              Home
-            </NavLink>
-            <NavLink to="/lab" className={nav}>
-              Engine Lab
-            </NavLink>
-          </nav>
         </div>
         <Bunting />
       </header>

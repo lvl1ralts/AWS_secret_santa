@@ -259,3 +259,7 @@ Timeline in [03-implementation-plan.md](03-implementation-plan.md) §4 rewritten
 - Made the Organiser `"The chits are out! 🎉"` card celebratory (big red heading, wiggling gift icon, warm message, blush background), removed the `ms` draw timing from both the card and toast, and removed the KMS notice box from that card.
 - Removed the `"Priya"` placeholder from the Join page name input.
 - Fixed `Card` so custom festive background colours (`bg-[#e3f4ea]`, `bg-[#ffe0dc]`, `bg-mustard/40`, `bg-paper`) aren't overridden by `bg-white`.
+
+### 18:53 · Simplified header (Engine Lab linked from README)
+
+- Removed the `Home` / `Engine Lab` nav pills from the top bar so the app feels cleaner for friends joining a group; clicking the logo still goes home. `/lab` stays live and is already linked in `README.md` for stress-testing.
