@@ -1,1 +1,7 @@
-.                                                                        [100%]
+Fairness chi-square test (rejection sampling, seed=2026):
+  group: 5 people, 2 blocked pairs -> 16 valid draws
+  samples: 20,000  expected/draw: 1250.00
+  observed range: 1151..1335
+  chi-square: 22.707  dof: 15  p-value: 0.0902 (threshold > 0.001)
+  result: PASS
+.

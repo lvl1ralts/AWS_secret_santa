@@ -25,7 +25,7 @@ jobs:
       - name: benchmark
         run: python -m bench.benchmark --out results/benchmark.md
       - name: fairness
-        run: pytest tests/engine/test_fairness.py -q | tee results/fairness.txt
+        run: pytest tests/engine/test_fairness.py -s -q | tee results/fairness.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:

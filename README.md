@@ -79,6 +79,10 @@ On AWS Lambda (1769 MB): a 1,000-person draw takes about **47 ms** median.
 
 **Live AWS check: 14/14** ([output](docs/results/live_smoke.txt)): full flow through the public API, a second draw refused, dropout repaired with 1 of 7 changed, the leaver's link revoked, the database holding only ciphertext, and **the developer's own admin IAM user denied KMS decrypt**.
 
+**Privacy audit: 6/6** ([output](docs/results/privacy_audit.txt)): DynamoDB scan (draw is ciphertext only, wishlist marker absent in plaintext), organiser API response leak check, member/leaver access isolation, admin IAM user denied `kms:Decrypt`, CloudWatch logs scan (70 events, 0 leaks), and CloudTrail `Decrypt` check.
+
+**Fairness:** chi-square uniformity test on rejection sampling ([output](docs/results/fairness.txt)): 20,000 draws across 16 valid matchings, χ² = 22.707, df = 15, **p = 0.0902 (PASS)**.
+
 **Tests:** 39 automated tests (unit, Hypothesis property tests, brute-force oracle, fairness, and API flows with mocked AWS) run in CI on every push.
 
 ## AWS services and why
@@ -106,8 +110,8 @@ backend/
   bench/              stress test, benchmark, generators
   template.yaml       SAM: DynamoDB, KMS key + policy, IAM role, API Gateway, Lambda
 frontend/             Vite + React + TypeScript + Tailwind website
-scripts/              deploy_frontend.py (Amplify), smoke_live.py (live end-to-end + privacy check)
-docs/                 requirements, design, plans, test plan, deployment, demo guide, LOG.md, results/
+scripts/              deploy_frontend.py (Amplify), smoke_live.py (end-to-end check), privacy_audit.py (6-point audit)
+docs/                 requirements, design, plans, test plan, deployment, LOG.md, results/
 ```
 
 ## Run it yourself
@@ -126,8 +130,9 @@ sam build && sam deploy
 # deploy the website to Amplify (from the repo root)
 python scripts/deploy_frontend.py
 
-# live end-to-end + privacy check against your stack
+# live end-to-end check and 6-point privacy audit against your stack
 python scripts/smoke_live.py
+python scripts/privacy_audit.py
 ```
 
 ## Limitations (honest)
@@ -140,7 +145,7 @@ python scripts/smoke_live.py
 
 ## Docs
 
-[Requirements](docs/01-requirements.md) · [Design](docs/02-design.md) · [Implementation plan](docs/03-implementation-plan.md) · [Test plan](docs/04-test-plan.md) · [Deployment](docs/05-deployment.md) · [Demo + submission guide](docs/06-demo-and-submission-guide.md) · [Project log](docs/LOG.md)
+[Requirements](docs/01-requirements.md) · [Design](docs/02-design.md) · [Implementation plan](docs/03-implementation-plan.md) · [Test plan](docs/04-test-plan.md) · [Deployment](docs/05-deployment.md) · [Project log](docs/LOG.md)
 
 ## AI tools used
 

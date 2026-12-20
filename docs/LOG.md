@@ -223,7 +223,7 @@ Timeline in [03-implementation-plan.md](03-implementation-plan.md) §4 rewritten
 
 **Bug found and fixed:** after the draw, removing someone the rules depend on returned "impossible" (correct), but the page didn't show the message. It now shows "Removing this person would make the draw impossible: …". Removing someone else changed exactly 1 match. Also fixed a header spacing glitch.
 
-**Guide:** `docs/06-demo-and-submission-guide.md` covers recording, the AWS console tour, the script, YouTube, making the repo public, the writeup and submission.
+**Guide:** wrote a local recording and submission guide (kept outside the public repo).
 
 ### 23:28 · Faster Lambda + README for judges
 
@@ -237,3 +237,13 @@ Timeline in [03-implementation-plan.md](03-implementation-plan.md) §4 rewritten
 - Small UX polish inspired by Blinkit's Secret Santa flow: quick budget preset pills (`₹250`, `₹500`, `₹1,000`, `₹2,000`) on Home, festive icons on the feature cards, WhatsApp share + tilted invite code stamp on Organiser, one-shot confetti burst when opening a folded chit (respecting reduced-motion settings), an `"Updated!"` badge if a chit changes after a dropout, non-wrapping `"Keep apart"` button, accessible rule-remove label, and tighter mobile header spacing.
 - Redeployed to Amplify (`https://main.d84usjxlqtbkr.amplifyapp.com`) and checked every page in a real browser on both desktop (`1280×800`) and mobile (`390×844`): create group → join friends → impossible rules explained with one-click fix → valid check → draw → folded chit reveal → Engine Lab live run on Lambda (`1,000 × 10`, ~48 ms median). Zero console errors and zero horizontal overflow.
 - Caught one mobile polish issue in the browser check (Engine Lab's 3 timing tiles wrapped `ms` onto a second line at 390 px), switched them to a single column on narrow phones (`grid-cols-1 sm:grid-cols-3`), redeployed, and re-verified on mobile.
+
+---
+
+## Sun 20 Dec 2026
+
+### 17:46 · Privacy audit, fairness stats, and repo cleanup
+
+- Added `scripts/privacy_audit.py` and ran it against the live stack (`docs/results/privacy_audit.txt`): **6/6 passed** — DynamoDB scan (draw is ciphertext only, wishlist marker absent in plaintext), organiser API leak check, member/leaver access isolation (403/401), admin IAM user denied `kms:Decrypt`, CloudWatch Logs scan (70 events, 0 leaks of test names or wishlist text), and CloudTrail `Decrypt` lookup (0 unexpected; brand-new events can take 5–15 min to show up).
+- Updated `tests/engine/test_fairness.py` and `.github/workflows/stress.yml` (`-s`) so the chi-square stats print cleanly, and refreshed `docs/results/fairness.txt`: 20,000 samples across 16 valid draws, χ² = 22.707, df = 15, p = 0.0902 (PASS).
+- Moved the personal demo recording and submission guide out of the repository (kept locally only) and removed links to it from `README.md`.
