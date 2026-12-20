@@ -247,3 +247,9 @@ Timeline in [03-implementation-plan.md](03-implementation-plan.md) §4 rewritten
 - Added `scripts/privacy_audit.py` and ran it against the live stack (`docs/results/privacy_audit.txt`): **6/6 passed** — DynamoDB scan (draw is ciphertext only, wishlist marker absent in plaintext), organiser API leak check, member/leaver access isolation (403/401), admin IAM user denied `kms:Decrypt`, CloudWatch Logs scan (70 events, 0 leaks of test names or wishlist text), and CloudTrail `Decrypt` lookup (0 unexpected; brand-new events can take 5–15 min to show up).
 - Updated `tests/engine/test_fairness.py` and `.github/workflows/stress.yml` (`-s`) so the chi-square stats print cleanly, and refreshed `docs/results/fairness.txt`: 20,000 samples across 16 valid draws, χ² = 22.707, df = 15, p = 0.0902 (PASS).
 - Moved the personal demo recording and submission guide out of the repository (kept locally only) and removed links to it from `README.md`.
+
+### 18:43 · Small UI copy cleanup
+
+- Removed the duplicate hero buttons (`Start a Secret Santa`, `See the engine work`) since the form sits right below and Engine Lab is already in the top nav.
+- Cleared the grey placeholder examples from the group name and your name inputs on Home.
+- Clarified the Engine Lab subtitle so it says right away that it stress-tests the draw engine live on AWS Lambda.

@@ -49,8 +49,8 @@ export default function Lab() {
         <Badge tone="gold">Live on AWS Lambda</Badge>
         <h1 className="mt-2 font-display text-4xl font-extrabold leading-tight text-ink">Engine Lab</h1>
         <p className="mt-2 max-w-3xl text-muted">
-          Generate random groups and run the <b className="text-ink">real draw engine</b> on AWS Lambda. Every draw and every dropout repair is
-          checked by an independent verifier. Nothing is stored.
+          <b className="text-ink">Stress-test the draw engine live on AWS Lambda.</b> Generate random groups with rules and dropouts, measure
+          how fast draws and repairs run, and verify every single result is valid. Nothing is stored.
         </p>
       </div>
 

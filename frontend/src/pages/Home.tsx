@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api, ApiError } from "../api";
 import { ChitBowl } from "../components/art";
@@ -39,7 +39,6 @@ function christmasChip(): string {
 
 export default function Home() {
   const navigate = useNavigate();
-  const formRef = useRef<HTMLDivElement>(null);
   const [name, setName] = useState("");
   const [organizer, setOrganizer] = useState("");
   const [budget, setBudget] = useState("500");
@@ -83,17 +82,6 @@ export default function Home() {
             For friends scattered across cities. Make a group, share one link, and everyone gets their chit. Couples won't get each
             other, dropouts get handled, and <b className="text-ink">nobody, not even you, can peek.</b>
           </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Button className="px-6 py-3 text-base" onClick={() => formRef.current?.scrollIntoView({ behavior: "smooth" })}>
-              Start a Secret Santa
-            </Button>
-            <Link
-              to="/lab"
-              className="inline-flex items-center rounded-2xl border-2 border-ink bg-white px-5 py-3 text-base font-bold shadow-chunky-sm transition hover:bg-cream active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
-            >
-              See the engine work
-            </Link>
-          </div>
         </div>
         <ChitBowl className="mx-auto w-full max-w-sm" />
       </section>
@@ -114,17 +102,17 @@ export default function Home() {
       </section>
 
       {/* create + join */}
-      <div ref={formRef} className="grid scroll-mt-6 gap-6 md:grid-cols-5">
+      <div className="grid gap-6 md:grid-cols-5">
         <Card className="md:col-span-3">
           <CardTitle hint="You're in the draw too. You'll get a link to invite friends and a private organiser page.">
             Start a Secret Santa
           </CardTitle>
           <form onSubmit={create} className="space-y-4">
             <Field label="What's the group called?">
-              <input className={inputClass} required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} placeholder="Hostel 4 gang, Xmas 2026" />
+              <input className={inputClass} required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} />
             </Field>
             <Field label="Your name">
-              <input className={inputClass} required maxLength={40} value={organizer} onChange={(e) => setOrganizer(e.target.value)} placeholder="Aman" />
+              <input className={inputClass} required maxLength={40} value={organizer} onChange={(e) => setOrganizer(e.target.value)} />
             </Field>
             <div className="grid grid-cols-2 gap-4">
               <Field label="Budget per gift (₹)">
