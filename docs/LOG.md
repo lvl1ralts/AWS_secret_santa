@@ -263,3 +263,7 @@ Timeline in [03-implementation-plan.md](03-implementation-plan.md) §4 rewritten
 ### 18:53 · Simplified header (Engine Lab linked from README)
 
 - Removed the `Home` / `Engine Lab` nav pills from the top bar so the app feels cleaner for friends joining a group; clicking the logo still goes home. `/lab` stays live and is already linked in `README.md` for stress-testing.
+
+### 20:28 · Demo video uploaded
+
+- Uploaded the 2:59 Unlisted demo video (`https://youtu.be/AzfB-jG6MBI`), verified it plays signed out with synced captions, and added the link to `README.md`.

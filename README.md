@@ -9,7 +9,7 @@ Built on AWS for **WeMakeDevs × AWS Winter Hacks 2026** ("Secret Santa, Sorted"
 | **Live app** | https://main.d84usjxlqtbkr.amplifyapp.com |
 | **Engine Lab** (run the real engine on Lambda) | https://main.d84usjxlqtbkr.amplifyapp.com/lab |
 | **API health** | https://uk1o6kjwbe.execute-api.ap-south-1.amazonaws.com/health |
-| **Demo video** | _link added at submission_ |
+| **Demo video** | https://youtu.be/AzfB-jG6MBI |
 
 ---
 
