@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api, ApiError, type Explanation, type Group } from "../api";
+import { GiftLogo } from "../components/art";
 import { Alert, Avatar, Badge, Button, Card, CardTitle, CopyField, formatDate, formatInr, inputClass, Spinner, Toast } from "../components/ui";
 import { getToken, inviteLink, personalLink, rememberGroup, takeTokenFromHash } from "../tokens";
 
@@ -118,7 +119,7 @@ export default function Organizer() {
     if (!confirm("Draw the chits now? This locks the group and its rules. Everyone will see only their own person.")) return;
     run("draw", async () => {
       const res = await api<{ n: number; method: string; elapsedMs: number }>("POST", `/groups/${gid}/draw`, undefined, token);
-      setToast(`🎉 Chits drawn for ${res.n} people in ${res.elapsedMs} ms. Tell everyone to open their link!`);
+      setToast(`🎉 Chits are out for ${res.n} people! Tell everyone to open their link!`);
       setCheck(null);
       await load();
     });
@@ -260,24 +261,18 @@ export default function Organizer() {
             </ul>
           </Card>
         ) : (
-          <Card className="bg-[#ffe0dc]">
-            <CardTitle>The chits are out! 🎉</CardTitle>
-            <div className="space-y-3 text-sm">
-              <p>
-                Everyone can open their own link to see who they're gifting. Drawn for <b>{group.draw?.n}</b> people in{" "}
-                <b>{group.draw?.elapsedMs} ms</b>.
+          <Card className="flex flex-col items-center justify-center bg-[#ffe0dc] text-center">
+            <GiftLogo className="mb-3 h-16 w-16 -rotate-6 animate-wiggle" />
+            <h2 className="font-display text-3xl font-extrabold leading-tight text-santa sm:text-4xl">The chits are out! 🎉</h2>
+            <p className="mt-2 max-w-sm text-base font-medium text-ink">
+              All <b>{group.draw?.n}</b> matches are ready. Tell everyone to open their link and find out who they&apos;re gifting!
+            </p>
+            {Boolean(group.draw?.repairs) && (
+              <p className="mt-4 rounded-full border-2 border-ink bg-white px-4 py-1.5 text-sm font-bold shadow-chunky-sm">
+                Dropouts handled: {group.draw?.repairs} · last one changed {group.draw?.lastRepairChanged}{" "}
+                {group.draw?.lastRepairChanged === 1 ? "chit" : "chits"}
               </p>
-              {Boolean(group.draw?.repairs) && (
-                <p>
-                  Dropouts handled: <b>{group.draw?.repairs}</b>. The last one changed just <b>{group.draw?.lastRepairChanged}</b>{" "}
-                  {group.draw?.lastRepairChanged === 1 ? "chit" : "chits"}.
-                </p>
-              )}
-              <div className="rounded-2xl border-2 border-ink bg-white p-3">
-                <b>🔒 Even you can't see who got whom.</b> The chits are encrypted with AWS KMS, and only the app's server is
-                allowed to unlock them, one person at a time.
-              </div>
-            </div>
+            )}
           </Card>
         )}
       </div>

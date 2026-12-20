@@ -54,7 +54,7 @@ export default function Join() {
             />
           </Field>
           <Field label="Your name" hint="The name your friends know you by.">
-            <input className={inputClass} required maxLength={40} value={name} onChange={(e) => setName(e.target.value)} placeholder="Priya" autoFocus />
+            <input className={inputClass} required maxLength={40} value={name} onChange={(e) => setName(e.target.value)} autoFocus />
           </Field>
           {error && <Alert tone="error">{error}</Alert>}
           <Button type="submit" busy={busy} className="w-full py-3 text-base">

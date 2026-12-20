@@ -253,3 +253,9 @@ Timeline in [03-implementation-plan.md](03-implementation-plan.md) §4 rewritten
 - Removed the duplicate hero buttons (`Start a Secret Santa`, `See the engine work`) since the form sits right below and Engine Lab is already in the top nav.
 - Cleared the grey placeholder examples from the group name and your name inputs on Home.
 - Clarified the Engine Lab subtitle so it says right away that it stress-tests the draw engine live on AWS Lambda.
+
+### 18:51 · Celebratory drawn card and cleaner Join input
+
+- Made the Organiser `"The chits are out! 🎉"` card celebratory (big red heading, wiggling gift icon, warm message, blush background), removed the `ms` draw timing from both the card and toast, and removed the KMS notice box from that card.
+- Removed the `"Priya"` placeholder from the Join page name input.
+- Fixed `Card` so custom festive background colours (`bg-[#e3f4ea]`, `bg-[#ffe0dc]`, `bg-mustard/40`, `bg-paper`) aren't overridden by `bg-white`.

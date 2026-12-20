@@ -1,7 +1,8 @@
 import { useEffect, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <section className={`rounded-3xl border-2 border-ink bg-white p-5 shadow-chunky sm:p-6 ${className}`}>{children}</section>;
+  const bg = /\bbg-/.test(className) ? "" : "bg-white";
+  return <section className={`rounded-3xl border-2 border-ink p-5 shadow-chunky sm:p-6 ${bg} ${className}`}>{children}</section>;
 }
 
 export function CardTitle({ children, hint, icon }: { children: ReactNode; hint?: ReactNode; icon?: ReactNode }) {
